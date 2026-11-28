@@ -4,6 +4,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Markup;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace AirBridge
 {
@@ -21,7 +23,11 @@ namespace AirBridge
     </StackPanel>
   </DockPanel>
 
-  <TextBlock Text='Devices' Style='{StaticResource Section}'/>
+  <DockPanel Margin='1,20,0,8'>
+    <Button x:Name='Refresh' DockPanel.Dock='Right' Style='{StaticResource IconButton}'
+            ToolTip='Refresh connection' AutomationProperties.Name='Refresh connection' Margin='0,-8,-6,-8'/>
+    <TextBlock Text='Devices' Style='{StaticResource Section}' Margin='0' VerticalAlignment='Center'/>
+  </DockPanel>
   <ContentControl x:Name='RouteHost' Focusable='False'/>
 
   <TextBlock Text='Options' Style='{StaticResource Section}'/>
@@ -65,6 +71,24 @@ namespace AirBridge
             autoConnect = (ToggleButton)layout.FindName("AutoConnect");
             startWithWindows = (ToggleButton)layout.FindName("StartWithWindows");
             connect = (Button)layout.FindName("Connect");
+
+            // Refresh: the arrow spins once while the link is rebuilt.
+            var spin = new RotateTransform();
+            var refresh = (Button)layout.FindName("Refresh");
+            refresh.Content = new TextBlock
+            {
+                Text = "",
+                FontFamily = Parts.Glyphs,
+                FontSize = 13,
+                RenderTransformOrigin = new Point(0.5, 0.5),
+                RenderTransform = spin,
+            };
+            refresh.Click += (s, e) =>
+            {
+                spin.BeginAnimation(RotateTransform.AngleProperty,
+                    new DoubleAnimation(0, 360, TimeSpan.FromMilliseconds(650)) { EasingFunction = Theme.EaseOut });
+                bridge.Refresh();
+            };
 
             ((Button)layout.FindName("Guide")).Click += (s, e) => Raise(GuideRequested);
             ((Button)layout.FindName("Quit")).Click += (s, e) => Raise(QuitRequested);

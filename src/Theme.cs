@@ -215,6 +215,53 @@ namespace AirBridge
     </Setter>
   </Style>
 
+  <Style x:Key='IconButton' TargetType='Button'>
+    <Setter Property='Foreground' Value='{StaticResource SecondaryBrush}'/>
+    <Setter Property='Width' Value='30'/>
+    <Setter Property='Height' Value='30'/>
+    <Setter Property='Cursor' Value='Hand'/>
+    <Setter Property='FocusVisualStyle' Value='{x:Null}'/>
+    <Setter Property='Template'>
+      <Setter.Value>
+        <ControlTemplate TargetType='Button'>
+          <Grid Background='Transparent'>
+            <Border x:Name='Hover' CornerRadius='6' Background='White' Opacity='0'/>
+            <ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property='IsMouseOver' Value='True'>
+              <Setter TargetName='Hover' Property='Opacity' Value='0.07'/>
+              <Setter Property='Foreground' Value='{StaticResource TextBrush}'/>
+            </Trigger>
+            <Trigger Property='IsPressed' Value='True'>
+              <Setter TargetName='Hover' Property='Opacity' Value='0.12'/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType='ToolTip'>
+    <Setter Property='Background' Value='#FF2A2B2E'/>
+    <Setter Property='Foreground' Value='{StaticResource TextBrush}'/>
+    <Setter Property='BorderBrush' Value='#30FFFFFF'/>
+    <Setter Property='FontFamily' Value='{StaticResource Ui}'/>
+    <Setter Property='FontSize' Value='12'/>
+    <Setter Property='Padding' Value='8,4'/>
+    <Setter Property='HasDropShadow' Value='False'/>
+    <Setter Property='Template'>
+      <Setter.Value>
+        <ControlTemplate TargetType='ToolTip'>
+          <Border Background='{TemplateBinding Background}' BorderBrush='{TemplateBinding BorderBrush}'
+                  BorderThickness='1' CornerRadius='4' Padding='{TemplateBinding Padding}'>
+            <ContentPresenter/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <Style x:Key='MenuRow' TargetType='Button'>
     <Setter Property='Foreground' Value='{StaticResource TextBrush}'/>
     <Setter Property='FontFamily' Value='{StaticResource Ui}'/>

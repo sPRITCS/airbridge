@@ -88,6 +88,19 @@ namespace AirBridge
             nextOutputCheck = DateTime.MinValue;
         }
 
+        // The refresh button: drop the link, look at phones and the output again, and
+        // reconnect straight away. Fixes a link that's stuck searching or connected but silent.
+        public void Refresh()
+        {
+            CloseConnection();
+            lastProblem = null;
+            nextOpen = DateTime.MinValue;
+            CheckSoon();
+            if (Enabled && Selected != null) State = BridgeState.Searching;
+            Describe();
+            var now = Tick();
+        }
+
         async Task Tick()
         {
             if (busy || preview) return;

@@ -63,6 +63,7 @@ itself every time.
 
 | Problem | Fix |
 |---|---|
+| Stuck on "Searching", or connected but silent | Click **↻** next to "Devices" to drop the link and reconnect straight away. |
 | Connected, but no sound | Send the phone's audio to the PC. **iPhone:** Control Center > AirPlay icon on the music controls > your PC's name. **Android:** the output button in the media controls > your PC's name. |
 | "Isn't connected to this PC yet" | Unlock the phone, open its Bluetooth settings, and tap your PC's name. |
 | Too quiet | Turn the phone's volume all the way up and leave it there, then set the loudness on the PC. The phone turns its audio down before sending it, so a half-volume phone sounds very quiet. |
