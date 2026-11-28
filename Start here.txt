@@ -1,0 +1,40 @@
+AirBridge: hear your phone and your PC together in one pair of headphones
+=========================================================================
+
+1. Double-click AirBridge.exe.
+
+   If Windows says "Windows protected your PC", click "More info", then
+   "Run anyway". AirBridge isn't signed by a publisher, so Windows asks once.
+
+2. Follow the setup guide that opens. It takes about two minutes:
+     - connect your headphones (for example AirPods) to this PC
+     - pair your phone with this PC
+     - play something on your phone
+
+That's it. AirBridge then lives in the system tray (the ^ next to the clock).
+Click its icon to open it, or right-click it to quit.
+
+Needs: Windows 10 (version 2004 or newer) or Windows 11, with Bluetooth.
+Works with iPhone and Android phones.
+
+
+If something doesn't work
+-------------------------
+No sound from the phone
+    Send the phone's audio to this PC.
+    iPhone:  Control Center > AirPlay icon on the music controls > this PC
+    Android: the output button in the media controls > this PC
+
+"Isn't connected to this PC yet"
+    Unlock the phone, open its Bluetooth settings, and tap this PC's name.
+
+Too quiet
+    Turn the phone's volume all the way up, then set the loudness on the PC.
+
+The iPhone keeps taking the AirPods back
+    On the iPhone: Settings > Bluetooth > (i) next to the AirPods >
+    Connect to This iPhone > When Last Connected to This iPhone.
+
+Phone videos are slightly out of sync
+    That's normal: the phone's sound crosses Bluetooth twice. Music, podcasts
+    and calls are fine.
