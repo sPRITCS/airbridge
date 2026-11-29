@@ -37,6 +37,10 @@ AirBridge runs on Windows 10 (version 2004 or newer) and Windows 11.
 
 **A:** AirBridge isn't signed by a publisher, so SmartScreen doesn't recognize it yet. Click **More info**, then **Run anyway**. You only need to do this once.
 
+**Q: My antivirus flagged AirBridge. Is it safe?**
+
+**A:** AirBridge's full source code is in this repository, and it never asks for admin rights. Antivirus "reputation" checks sometimes flag programs that are new, rarely downloaded and not code-signed, just for being unfamiliar. To check your copy, compare its fingerprint with the SHA-256 listed in the [release notes][repo-latest]: in PowerShell, run `Get-FileHash .\AirBridge-Setup.exe`. If they match, it's the genuine file; you can restore it from **Windows Security › Protection history** and [report the false positive to Microsoft][ms-submit].
+
 **Q: Why are videos on my phone slightly out of sync?**
 
 **A:** The phone's sound travels over Bluetooth twice (phone to PC, then PC to headphones). That adds a delay the phone doesn't know about, so it can't make up for it. Music and podcasts aren't affected, and neither is anything playing on the PC.
@@ -53,17 +57,19 @@ AirBridge runs on Windows 10 (version 2004 or newer) and Windows 11.
 - Connects by itself, reconnects when the phone comes back in range, and has a refresh button for when it gets stuck
 - Shows the sound's route at a glance: your phone, the PC and the output, by name
 - Lives in the system tray, where the icon's rings show the state (green playing, white connected, amber searching), and can start with Windows
-- A single small .exe with nothing else to install
+- A quick installer that needs no admin rights, or a portable .exe if you'd rather not install anything
 
 ## Installing
 
-Download **AirBridge.zip** from the [latest release][repo-latest], unzip it anywhere, and run **AirBridge.exe**. The setup guide walks you through connecting your headphones, pairing your phone and playing something. That's it.
+Download **AirBridge-Setup.exe** from the [latest release][repo-latest] and run it. It installs AirBridge for just you (no admin prompt), adds it to the Start menu, and can start it with Windows. When it opens, the setup guide walks you through connecting your headphones, pairing your phone and playing something. That's it.
 
-The first time you run it, Windows SmartScreen will probably show a warning. That's because AirBridge is new and unsigned, not because anything was found in it. Click **More info**, then **Run anyway**.
+Rather not install anything? Download **AirBridge.zip** instead, unzip it anywhere, and run **AirBridge.exe**.
+
+The first time you run either one, Windows SmartScreen will probably show a warning. That's because AirBridge is new and unsigned, not because anything was found in it. Click **More info**, then **Run anyway**.
 
 AirBridge needs nothing else: it runs on the .NET Framework 4.8 that comes with Windows 10 and 11.
 
-To update, quit AirBridge from its tray icon, then replace **AirBridge.exe** with the new one.
+To update, run the new installer; it closes AirBridge first. To uninstall, go to **Settings › Apps › Installed apps › AirBridge › Uninstall**, which also removes its settings and startup entry.
 
 ## Screenshots
 
@@ -99,7 +105,7 @@ The delay, measured on one PC: about 35 ms inside the PC, and about 277 ms from 
 
 ## Building from source
 
-Double-click `build.cmd`. It uses the C# compiler that ships with Windows, so there's nothing to install. `build.cmd -Package` also makes `dist\AirBridge.zip`.
+Double-click `build.cmd`. It uses the C# compiler that ships with Windows, so there's nothing to install. `build.cmd -Package` also makes `dist\AirBridge.zip` and, if [Inno Setup 6][inno] is installed (`winget install JRSoftware.InnoSetup`), the installer `dist\AirBridge-Setup.exe` from [`installer\AirBridge.iss`](installer/AirBridge.iss). It prints each file's SHA-256 for the release notes.
 
 The app is WPF on .NET Framework 4.8, written in C# 5 so that built-in compiler can build it. The source is in [`src`](src), and [`tools`](tools) has a command-line version plus scripts that measure the delay and switch Bluetooth codecs. Settings are stored in `%APPDATA%\AirBridge\settings.ini`, and "Start with Windows" is an `AirBridge` entry under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
 
@@ -116,3 +122,5 @@ AirBridge is released under the [MIT License][repo-license].
 [repo-releases]: https://github.com/sPRITCS/airbridge/releases
 [repo-latest]: https://github.com/sPRITCS/airbridge/releases/latest
 [repo-issues]: https://github.com/sPRITCS/airbridge/issues
+[ms-submit]: https://www.microsoft.com/wdsi/filesubmission
+[inno]: https://jrsoftware.org/isinfo.php

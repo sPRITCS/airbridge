@@ -43,7 +43,7 @@ if (-not (Test-Path $icon)) {
     Invoke-Compiler @()
     Start-Process $exe -ArgumentList '--write-icon', "`"$icon`"" -Wait
 }
-Invoke-Compiler @("/win32icon:$icon")
+Invoke-Compiler @("/win32icon:$icon", "/win32manifest:$(Join-Path $here 'src\app.manifest')")
 Write-Host "Built $exe" -ForegroundColor Green
 
 if ($Package) {
@@ -58,4 +58,23 @@ if ($Package) {
     Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip
     Remove-Item $stage -Recurse -Force
     Write-Host "Packaged $zip" -ForegroundColor Green
+
+    # The installer, if Inno Setup 6 is installed (winget install JRSoftware.InnoSetup).
+    $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+        "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $iscc) {
+        Write-Host 'Inno Setup 6 not found, so no installer was made (winget install JRSoftware.InnoSetup).' -ForegroundColor Yellow
+    }
+    else {
+        $installer = Join-Path $here 'installer'
+        & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $installer 'make-images.ps1') -Exe $exe -OutDir $installer
+        $version = (Get-Item $exe).VersionInfo.ProductVersion
+        & $iscc /Q "/DAppVersion=$version" (Join-Path $installer 'AirBridge.iss')
+        if ($LASTEXITCODE -ne 0) { throw 'The installer build failed (see the errors above).' }
+        Write-Host "Packaged $(Join-Path $dist 'AirBridge-Setup.exe')" -ForegroundColor Green
+    }
+
+    Get-ChildItem $dist -File | ForEach-Object {
+        Write-Host ("SHA-256  {0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name)
+    }
 }

@@ -2,3 +2,4 @@
 AirBridge.exe
 dist/
 src/AirBridge.ico
+installer/*.bmp

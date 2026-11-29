@@ -28,6 +28,8 @@ namespace AirBridge
             at = Array.IndexOf(args, "--screenshots");
             if (at >= 0 && at + 1 < args.Length) { Screenshots.Save(args[at + 1]); return; }
 
+            if (args.Contains("--quit")) { QuitRunningCopy(); return; }
+
             bool firstCopy;
             using (var mutex = new Mutex(true, @"Local\AirBridge.SingleInstance", out firstCopy))
             {
@@ -44,16 +46,34 @@ namespace AirBridge
                 GC.KeepAlive(controller);
             }
         }
+
+        // Used by the uninstaller: ask a running AirBridge to quit, and wait (up to
+        // 5 s) until it has, so its files can be removed.
+        static void QuitRunningCopy()
+        {
+            try { EventWaitHandle.OpenExisting(AppController.QuitSignalName).Set(); }
+            catch { return; }   // not running
+            try
+            {
+                using (var running = Mutex.OpenExisting(@"Local\AirBridge.SingleInstance"))
+                {
+                    if (running.WaitOne(5000)) running.ReleaseMutex();
+                }
+            }
+            catch (AbandonedMutexException) { }   // it exited without releasing: fine
+            catch { }
+        }
     }
 
     sealed class AppController
     {
         public const string ShowSignalName = @"Local\AirBridge.Show";
+        public const string QuitSignalName = @"Local\AirBridge.Quit";
 
         readonly PhoneBridge bridge;
         readonly MainWindow window;
         readonly TrayIcon tray;
-        readonly EventWaitHandle showSignal;
+        readonly EventWaitHandle showSignal, quitSignal;
 
         public AppController(bool startHidden)
         {
@@ -71,6 +91,9 @@ namespace AirBridge
             showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSignalName);
             ThreadPool.RegisterWaitForSingleObject(showSignal,
                 (state, timedOut) => window.Dispatcher.BeginInvoke(new Action(window.Reveal)), null, Timeout.Infinite, false);
+            quitSignal = new EventWaitHandle(false, EventResetMode.AutoReset, QuitSignalName);
+            ThreadPool.RegisterWaitForSingleObject(quitSignal,
+                (state, timedOut) => window.Dispatcher.BeginInvoke(new Action(Quit)), null, Timeout.Infinite, true);
 
             Startup.RefreshPath();
             bridge.Start();
